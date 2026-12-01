@@ -17,6 +17,18 @@ but not the claim, reproduced 33 of 40 random tier-A findings. [`FINDINGS.md`](F
 in 36 papers, with their evidence. This repository holds the code, the prompts, the method, the paper list and the
 aggregate results. It holds no full paper text; the section "Data" says why.
 
+**Run 2 (December 2026).** We ran the same swarm, with a stricter judge and a blind second gate on every tier-A
+finding, over 1,000 new papers in ten fields. It cost $330 at list price and logged 1,309 possible discrepancies in
+526 papers, 268 of them in tier A. We publish the method, the selection rule, the counts, the cost and the rates by
+field, plus a random sample of 10 findings. We hold back the other 1,299 until a person has checked a sample of them.
+The section "Run 2" says why. The run also showed a defect in our tool: for about a fifth of the papers, mostly MDPI
+journals, the models never saw the tables.
+
+**What is ours and what is not.** The method is not new: it is Casey Handmer's design, and two companies (Octym and
+ReviewerZero) already sell this kind of check. What this repository adds is the corpus (1,500 papers in fields that
+no automated consistency scan has covered, as far as we found) and, next, the number that nobody has published: the
+precision and recall of such a checker against human labels.
+
 ## How it works
 
 ```
@@ -83,6 +95,40 @@ them only on the same 40 findings, so they are not yet measured on new papers. D
 
 All numbers and their limits are in `docs/results.md`.
 
+## Run 2: 1,000 papers (December 2026)
+
+Full results: `docs/results-run2.md`. Selection: `selection/run2-rule.md` and `selection/run2-papers.tsv`.
+
+- **Papers.** 1,000 open-access papers from PMC, 100 in each of ten fields: agriculture, food and veterinary science;
+  dentistry; ecology; geriatrics and orthopaedics; maternal and child health; medical education; nursing and public
+  health; nutrition; sports science; wet-lab biology. All published on or after 2025-03-01. None is in run 1, in
+  BARS, or in the Retraction Watch data. No randomised trials. The list was saved before the first model call.
+- **Pipeline.** Explorers and judge: Claude Sonnet 5.5 (v2 judge). Blind second gate: Claude Opus 5.5, on every
+  tier-A finding.
+- **Cost.** $330 at list price for 2,732 model calls (130.8 M input and 8.29 M output tokens): explore $190, judge
+  $71, gate $70. That is $0.33 per paper. Wall clock 29.3 hours.
+
+| item | value |
+|---|---|
+| findings in the register | 1,309 in 526 papers (tier A 268, tier B 1,041); 474 papers with none |
+| tier A, reproduced by the blind gate | 268 (in 26 of them the verifier says the conclusion still holds) |
+| judge said A, blind gate unresolved / rejected | 49 (moved to tier B) / 3 (dropped) |
+| tier-A findings per paper, by field | ecology 0.09, agriculture 0.19, wet-lab 0.20, sports 0.23, nutrition 0.26, dentistry 0.30, medical education 0.31, geriatrics 0.35, maternal and child 0.37, nursing 0.38 |
+| tier-A share of "claim against result" findings | 127 of 192 (66%), against 63 of 701 (9%) for "text against table" |
+
+**What we publish and what we hold back.** These are counts of model flags. No human checked any of the 1,309.
+Each one names a real paper and, through it, real authors. So we publish the aggregate results and the method in
+full, and `FINDINGS.md` section C gives a random sample of 10 tier-A findings with their evidence. We hold back the
+other 1,299. We will publish them in batches after a person has checked a sample and we can state a measured
+precision next to them. We are not hiding them: this paragraph is the record that they exist, and the counts above
+include them.
+
+**A defect that the run exposed.** `pipeline/fetch_epmc.py` does not read the JATS `<floats-group>` element. MDPI
+journals put their tables there. So 184 of the 1,000 papers in run 2, and 135 of the 500 in run 1, were audited
+without any table. Those papers got far fewer flags (9% with a tier-A finding, against 22% when the tables were
+read), so the raw counts per publisher and journal reflect our tool, not the papers. Details and what we will do:
+`docs/results-run2.md`.
+
 ## Run it
 
 Requirements:
@@ -126,7 +172,8 @@ python3 -I swarm/gate.py run --register data/register-v2 --data data/run1 --run 
 python3 -I swarm/gate.py decide --run runs/run1
 python3 -I swarm/register_v2.py data/run1 runs/run1 data/register-v2   # again, now with the gate verdicts
 ```
-`swarm/run.py` uses the v1 judge. The v2 judge is `swarm/pool.py judge --judge-version v2`.
+`swarm/run.py` uses the v1 judge. The v2 judge is `swarm/pool.py judge --judge-version v2`. Run 2 used the v2 judge
+with one model for every paper: `--judge-model claude-sonnet-5-5`.
 
 Costs: our 500-paper run was $192 at list price for the explorers and the judge, and the strict pass was about
 $0.21 per finding. Model output varies from run to run, so a re-run gives different findings.
@@ -135,7 +182,8 @@ $0.21 per finding. Model output varies from run to run, so a re-run gives differ
 
 - It cannot tell you that a paper is wrong. It tells you where a number does not follow from the paper's own
   numbers, and a human must check each case.
-- It reads only what is in the text and tables. It does not see figures, supplements or raw data.
+- It reads only what is in the text and tables. It does not see figures, supplements or raw data. For papers that put
+  their tables in `<floats-group>` (most MDPI journals), it did not see the tables either (see "Run 2").
 - It does not find problems that are consistent inside the paper, such as a poor choice of method or model, or bad data.
 - It cannot say how many discrepancies it missed. We have no recall number for this run.
 - **No human checked any finding.** All labels come from models: the explorers, the judge, the verifier and the
@@ -154,7 +202,8 @@ $0.21 per finding. Model output varies from run to run, so a re-run gives differ
 - **The scheduler is biased.** It gave many more cells to "text against table" than to p-value recomputation, and
   2,650 of the 3,531 cells were never explored within the budget.
 - **One run, no repeats.** A re-run of the same judge moved about 7 of 29 good findings by itself.
-- **The method is not new.** The design follows Casey Handmer's "Physics, audited". See "Credits".
+- **The method is not new.** The design follows Casey Handmer's "Physics, audited". Octym (Proofig) and ReviewerZero
+  sell the same kind of check, and neither has published an accuracy number. See "Credits".
 
 ## Data: what is here and what is not
 
@@ -172,6 +221,9 @@ CC BY 4.0, 75 are CC BY-NC-ND 4.0 and 7 are CC BY-NC 4.0. So:
   (`db=pmc`) and write `data/<run>/list.tsv`, `key.json` and `papers/<id>/paper.txt` in the format that
   `select_papers.py finalize` writes.
 - **Not here:** the other per-paper records of the run (542 in total). No second pass checked them.
+- **Run 2:** `selection/run2-papers.tsv` lists the 1,000 papers (667 CC BY 4.0, 291 CC BY-NC-ND 4.0, 42 CC BY-NC 4.0).
+  `FINDINGS.md` section C quotes short passages from 10 of them, under the same rules. The other 1,299 run-2 records
+  are not here (see "Run 2").
 
 ## Credits and related work
 

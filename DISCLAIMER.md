@@ -60,5 +60,6 @@ the paper's own licence. The MIT licence of this repository does not cover them.
 
 ## No error rate
 
-The run covers 500 papers from a narrow set of journals. Its counts are not an error rate for any field, journal or
-publisher.
+The two runs cover 1,500 papers from a narrow set of journals. Their counts are not an error rate for any field,
+journal or publisher. For about a fifth of the papers the tool did not see the tables (see `docs/results-run2.md`), so
+the counts for those papers are too low.

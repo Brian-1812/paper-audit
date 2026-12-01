@@ -2,7 +2,8 @@
 
 > These findings are automated and not yet verified by a human. Read [`DISCLAIMER.md`](DISCLAIMER.md) before you use them.
 
-Date of this list: 2026-11-25. Run: one run over 500 open-access papers (see `docs/results.md`).
+Date of this list: 2026-11-25 (sections A and B, run 1) and 2026-12-01 (section C, run 2). Run 1: 500 open-access
+papers (`docs/results.md`). Run 2: 1,000 other open-access papers (`docs/results-run2.md`).
 
 ## What is in this file
 
@@ -12,6 +13,12 @@ Date of this list: 2026-11-25. Run: one run over 500 open-access papers (see `do
   complete and nothing is hidden. Read them as "not confirmed by our own second pass".
 - The 40 are a random sample (8 per field) of the 197 tier-A records of the run. The other records of the run
   (542 in total) are not published here: no second pass checked them.
+- **Section C - 10 findings from run 2, a random sample.** Run 2 logged 1,309 findings in 1,000 papers. We publish
+  only these 10, drawn at random from its 268 tier-A findings (the 10 with the lowest
+  sha1("paper-audit run 2 sample:" + finding id)). We did not pick them for strength: one of them, by the blind
+  verifier's own words, changes no conclusion. The other 1,299 findings are held back until a person has checked a
+  sample of them and we can publish a measured precision next to them. They name real papers and real authors,
+  and no human has checked any of them.
 
 ## How to read one entry
 
@@ -2312,3 +2319,337 @@ Passage (quotation; source: PMC13189902, CC BY 4.0):
 
 > "higher carry distance variability [B = 2.4, SE = 1.0, p = 0.013, 95% CI (0.5 4.3), partial f2 = 0.01]"
 
+## Section C - Run 2: a random sample of 10 tier-A findings
+
+Every entry: automated, unverified. No human checked it. It is not a claim that the paper is wrong.
+
+In run 2 every tier-A finding also passed the blind second gate: a fresh model got the paper and the place, not the
+claim, and reproduced the discrepancy in code. "Confirmed" here still means that one model agreed with another.
+The run-2 entries are shorter than those of section A. The full evidence for each one is in our private register.
+
+#### S01 · PMC13285521 · BMC Sports Sci Med Rehabil (2026)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC13285521](https://pmc.ncbi.nlm.nih.gov/articles/PMC13285521/) · DOI [10.1186/s13102-026-01726-5](https://doi.org/10.1186/s13102-026-01726-5) · *BMC Sports Sci Med Rehabil* (2026) · field: sports_exercise · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-q8fa02dc4-1`
+- **Where in the paper**: Results, regression paragraph; Table 2 (TrA vs agility); Abstract
+- **Check type** (judge's label): p_value
+- **What the tool flagged** (model summary): In Table 2 and the regression paragraph, the transversus abdominis–agility association (r = -0.704, n = 15; F(1,13) = 12.771) gives an exact two-tailed p of 0.0034. That is above the paper's Bonferroni threshold (0.05/15 = 0.00333, stated as p < 0.0033), so the asterisk does not match the threshold. The Abstract's statement that this association is significant (with 'p < 0.003') is not supported by the recomputed p either.
+- **What the blind verifier said would change** (model reading, not proven): The TrA–agility association should not be significant after Bonferroni correction (exact p≈0.0034 > 0.0033). That leaves only IO among the agility associations. The Abstract's 'p < 0.003' also does not match the recomputed value.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC13285521, CC BY-NC-ND 4.0):
+
+> "both transversus abdominis (F(1,13) = 12.771, p = 0.003) and internal oblique thickness (F(1,13) = 16.277, p = 0.001) were also associated with agility performance"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+import mpmath as mp
+def pF(F,d1,d2):
+    x=d2/(d2+d1*F)
+    return mp.betainc(d2/2.0,d1/2.0,0,x,regularized=True)
+def pr(r,n):
+    t=abs(r)*mp.sqrt((n-2)/(1-r*r))
+    return pF(t*t,1,n-2)
+print("alpha", 0.05/15)
+print("pF12.771", pF(12.771,1,13))
+for r in [-0.7035,-0.704,-0.7045]:
+    print("r",r,"p",pr(r,15),"F",(r*r*13/(1-r*r)))
+print("pF15.603", pF(15.603,1,13))
+print("pF16.318", pF(16.318,1,13))
+print("pF16.277", pF(16.277,1,13))
+```
+Output:
+```
+alpha 0.0033333333333333335
+pF12.771 0.00339894622944291
+r -0.7035 p 0.00342904382703536 F 12.738101943672167
+r -0.704 p 0.00339620466025307 F 12.774013450069784
+r -0.7045 p 0.00336361662424496 F 12.810050930179345
+pF15.603 0.00166134177355851
+pF16.318 0.0014036531292396
+pF16.277 0.00141711426895287
+```
+
+
+#### S02 · PMC12296751 · Clin Oral Investig (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12296751](https://pmc.ncbi.nlm.nih.gov/articles/PMC12296751/) · DOI [10.1007/s00784-025-06464-5](https://doi.org/10.1007/s00784-025-06464-5) · *Clin Oral Investig* (2025) · field: dentistry_oral_health · licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Run id**: `R2-q159be95a-3`
+- **Where in the paper**: Abstract Results vs Results (tobacco–HADS paragraph)
+- **Check type** (judge's label): claim_result
+- **What the tool flagged** (model summary): The Abstract says anxiety and depression showed significant associations with tobacco consumption. The Results report tobacco vs HADS anxiety at p = 0.06 and vs depression at p = 0.14, explicitly as 'No connection', which is not significant at the paper's alpha of 0.05.
+- **What the blind verifier said would change** (model reading, not proven): The Abstract result that anxiety and depression are significantly associated with tobacco consumption should say there was no significant association (p = 0.06 and p = 0.14).
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12296751, CC BY 4.0):
+
+> "Anxiety and depression levels decreased significantly over time, showing significant associations with OHRQoL, oral hygiene, and tobacco consumption."
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+print("tobacco HADS p",0.06<0.05,0.14<0.05)
+```
+Output:
+```
+tobacco HADS p False False
+```
+
+
+#### S03 · PMC12369251 · BMC Womens Health (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12369251](https://pmc.ncbi.nlm.nih.gov/articles/PMC12369251/) · DOI [10.1186/s12905-025-03951-5](https://doi.org/10.1186/s12905-025-03951-5) · *BMC Womens Health* (2025) · field: maternal_child_health · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-q7f134fa5-1`
+- **Where in the paper**: Abstract Results; Tables 2–3 (Osteoporosis, Age, Menopause, Parity, Height, Comorbidities, Calcium, Tobacco, Alcohol rows)
+- **Check type** (judge's label): p_value
+- **What the tool flagged** (model summary): In Tables 2–3 every 2×2 test prints a χ² that, at df = 1, gives a non-significant p. Examples: osteoporosis χ² = 2.190 gives p = 0.139 (paper: 0.010); age χ² = 0.880 gives p = 0.348 (paper: 0.011). The cell counts give χ² = 14.5 and 53.2, so the reported χ² values and p-values are not reproducible from the data.
+- **What the blind verifier said would change** (model reading, not proven): The reported χ² cannot produce the reported p. The counts still give a significant result, so the conclusion of significance stands, but the printed test statistic does not match.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12369251, CC BY-NC-ND 4.0):
+
+> "Depression was significantly more common among those with osteoporosis (79.1% vs. 66.5%; χ² = 2.190, p = 0.010)"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+import math
+def p1(x): return math.erfc(math.sqrt(x/2))
+def chi(a,b,c,d):
+    n=a+b+c+d
+    return n*(a*d-b*c)**2/((a+b)*(c+d)*(a+c)*(b+d))
+for name,x,pp in [("osteo",2.190,0.010),("age",0.880,0.011),("parity",1.055,0.013),("tob",2.812,0.001),...]: print(name,x,"paper p",pp,"p df1",round(p1(x),4))
+print("osteo counts",chi(389,99,149,75))
+```
+Output:
+```
+osteo 2.19 paper p 0.01 p df1 0.1389; age 0.88 paper p 0.011 p df1 0.3482; meno 1.494 p 0.2216; parity 1.055 p 0.3044; height 1.944 p 0.1632; comorb 3.815 p 0.0508; calc 3.246 p 0.0716; tob 2.812 p 0.0936; alc 3.541 p 0.0599; osteo counts 14.476; age counts 53.17; parity 28.21; tob 39.69
+```
+
+
+#### S04 · PMC12625207 · BMC Sports Sci Med Rehabil (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12625207](https://pmc.ncbi.nlm.nih.gov/articles/PMC12625207/) · DOI [10.1186/s13102-025-01360-7](https://doi.org/10.1186/s13102-025-01360-7) · *BMC Sports Sci Med Rehabil* (2025) · field: sports_exercise · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-qeb9e1b55-2`
+- **Where in the paper**: Conclusions vs Table 1 (PL row)
+- **Check type** (judge's label): claim_result
+- **What the tool flagged** (model summary): The Conclusions say that 'the third and fourth quarters showed increased PL'. However, Table 1 PL means for Q1 to Q4 are 122.14/122.33/109.45/133.59 (backcourt) and 99.61/99.85/87.07/123.60 (frontcourt), so Q3 is the lowest quarter and only Q4 rises. The paper's own decision tree also describes Q3 by PL ≤134.24.
+- **What the blind verifier said would change** (model reading, not proven): The conclusion that PL rose in Q3 and Q4 should say that PL fell to its lowest value in Q3 and reached its peak only in Q4. The Q4 peak part of the conclusion holds.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12625207, CC BY-NC-ND 4.0):
+
+> "whereas the third and fourth quarters showed increased PL, culminating in peak physical effort during the final quarter"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+b=[122.14,122.33,109.45,133.59];f=[99.61,99.85,87.07,123.60];print("back",b,"min Q",b.index(min(b))+1);print("front",f,"min Q",f.index(min(f))+1);print("Q3-Q2 back",round(b[2]-b[1],2),"front",round(f[2]-f[1],2))
+```
+Output:
+```
+back [122.14, 122.33, 109.45, 133.59] min Q 3
+front [99.61, 99.85, 87.07, 123.6] min Q 3
+Q3-Q2 back -12.88 front -12.78
+```
+
+
+#### S05 · PMC13721606 · BMC Med Educ (2026)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC13721606](https://pmc.ncbi.nlm.nih.gov/articles/PMC13721606/) · DOI [10.1186/s12909-026-10087-z](https://doi.org/10.1186/s12909-026-10087-z) · *BMC Med Educ* (2026) · field: medical_education · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-qd2282507-4`
+- **Where in the paper**: Table 3, Most Frequently Used Source of Information, 'Social media/internet' row
+- **Check type** (judge's label): text_table
+- **What the tool flagged** (model summary): In Table 3's 'Social media/internet' row (most frequently used source), female 96 + male 48 = 144, yet the total is 208 (46.8%). Only 9 'Other' participants exist, so the total cannot exceed 153 (34.5%). If the subgroup counts are correct, the Abstract's ranking (internet 46.8% ahead of mothers 46.4%) reverses.
+- **What the blind verifier said would change** (model reading, not proven): The total of 208 (46.8%) cannot be reached from the subgroup counts (maximum 153, about 34.5%). Either the subgroup counts or the total does not match. If the subgroup counts are right, the claim in the Abstract and Results that social media/internet (46.8%) was the most frequently used source, ahead of mothers (46.4%), would reverse: mothers (206) would rank above social media/internet (≤153).
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC13721606, CC BY-NC-ND 4.0):
+
+> "Social media/internet | 96 (40.5) | 48 (24.2) | 208 (46.8)"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+print("c4 FM", 96+48, "max total", 96+48+9, "pct", round(153/444*100,1), "paper", round(208/444*100,1))
+print("mother FM", 189+14, "total", 206, round(206/444*100,1), "minimum mother", round(203/444*100,1))
+```
+Output:
+```
+c4 FM 144 max total 153 pct 34.5 paper 46.8
+mother FM 203 total 206 46.4 minimum mother 45.7
+```
+
+
+#### S06 · PMC12335165 · BMC Musculoskelet Disord (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12335165](https://pmc.ncbi.nlm.nih.gov/articles/PMC12335165/) · DOI [10.1186/s12891-025-08970-9](https://doi.org/10.1186/s12891-025-08970-9) · *BMC Musculoskelet Disord* (2025) · field: geriatrics_orthopaedics · licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Run id**: `R2-q4a8bbb33-3`
+- **Where in the paper**: Results correlation analysis; Table 3; Abstract; Discussion
+- **Check type** (judge's label): p_value
+- **What the tool flagged** (model summary): Table 3 reports miR-335-5p vs hip BMD in 50 patients as r = -0.19, P = 0.038, and the Abstract calls it significant. At n = 50, r = -0.19 gives P ≈ 0.19, and the same r in the same column has P = 0.269 (Z-score hip). The correlation is therefore not significant.
+- **What the blind verifier said would change** (model reading, not proven): The correlation between miR-335-5p and hip BMD would change from significant (P=0.038) to non-significant (p≈0.19). This undermines the claim in the Abstract and Discussion that miR-335-5p is negatively correlated with hip BMD, and the claim that 'both Zn and miR-335-5p had correlation with BMD'.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12335165, CC BY 4.0):
+
+> "There was also a significant negative correlation between transcript level of miR-335-5p and hip BMD (r= −0.19 P = 0.038)."
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+import mpmath as mp
+def p(r,n):
+    df=n-2
+    t=abs(r)*mp.sqrt(df)/mp.sqrt(1-r*r)
+    x=df/(df+t*t)
+    return mp.betainc(df/2.0,0.5,0,x,regularized=True)
+for r in [-0.24,-0.235,-0.245,-0.19,-0.185,-0.195,-0.28]:
+    print("n50 r",r,"p",p(r,50))
+for r in [-0.24,-0.19]:
+    print("n100 r",r,"p",p(r,100))
+```
+Output:
+```
+n50 r -0.24 p 0.0931972485483459
+n50 r -0.235 p 0.100430959094506
+n50 r -0.245 p 0.0863750341595092
+n50 r -0.19 p 0.186302217098688
+n50 r -0.185 p 0.198374589665652
+n50 r -0.195 p 0.174764895263286
+n50 r -0.28 p 0.0489058485268328
+n100 r -0.24 p 0.0161685043136382
+n100 r -0.19 p 0.0583049408226116
+```
+
+
+#### S07 · PMC13250999 · BMC Musculoskelet Disord (2026)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC13250999](https://pmc.ncbi.nlm.nih.gov/articles/PMC13250999/) · DOI [10.1186/s12891-026-09867-x](https://doi.org/10.1186/s12891-026-09867-x) · *BMC Musculoskelet Disord* (2026) · field: geriatrics_orthopaedics · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-q274f493f-2`
+- **Where in the paper**: Table 2 / Results text, chi-square tests
+- **Check type** (judge's label): text_table
+- **What the tool flagged** (model summary): In Table 2 and the Results text, the male/female vBMD counts (54/50 normal, 46/62 LBM) give χ² = 1.851, P = 0.174 with df = 1. The 3-level BMI counts give χ² = 6.969, P = 0.031. So the BMI and vBMD results are swapped, and the claim of a significant sex difference in vBMD group is not supported.
+- **What the blind verifier said would change** (model reading, not proven): The claim of a significant sex difference in the vBMD distribution goes from significant (P=0.027) to not significant (P=0.174).
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC13250999, CC BY-NC-ND 4.0):
+
+> "χ² = 6.912 and P = 0.027 for BMD), but no significant difference in BMI (χ² = 1.851, P = 0.174)"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+chi(t) Pearson chi-square without correction on the Table 2 counts; sf = chi-square survival function
+```
+Output:
+```
+bmi 6.969 2 0.0307
+vbmd 1.851 1 0.1737
+p 1.851 df1 0.17366713322313185 df2 0.39633320292362273
+p 6.912 df1 0.008561916896063828 df2 0.03155573284012364
+```
+
+
+#### S08 · PMC12279740 · Front Microbiol (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12279740](https://pmc.ncbi.nlm.nih.gov/articles/PMC12279740/) · DOI [10.3389/fmicb.2025.1612102](https://doi.org/10.3389/fmicb.2025.1612102) · *Front Microbiol* (2025) · field: wetlab_biology · licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Run id**: `R2-qbcd9975b-6`
+- **Where in the paper**: Conclusion vs Table 4 and Discussion
+- **Check type** (judge's label): claim_result
+- **What the tool flagged** (model summary): The Conclusion says dietary RES improved duodenal antioxidant capacity. In Table 4, RES does not differ from CON on GSH-Px (bc vs c) or T-AOC (ab vs b), and SOD, CAT and MDA are non-significant overall. The Discussion itself says only combined RES and HMB enhances antioxidant capacity.
+- **What the blind verifier said would change** (model reading, not proven): The Conclusion says RES alone improved antioxidant capacity. The paper's own data and Discussion show no significant effect of RES alone. Only RES_HMB (GSH-Px, T-AOC) and HMB (GSH-Px) differed from CON.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12279740, CC BY 4.0):
+
+> "Our findings highlight that dietary RES improved trypsin secretion, villus development, antioxidant capacity, and inflammatory response in the duodenum"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+print("GSH-Px CON c vs RES bc share:", bool(set("c")&set("bc")))
+print("T-AOC CON b vs RES ab share:", bool(set("b")&set("ab")))
+```
+Output:
+```
+GSH-Px CON c vs RES bc share: True
+T-AOC CON b vs RES ab share: True
+```
+
+
+#### S09 · PMC12553203 · BMC Oral Health (2025)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12553203](https://pmc.ncbi.nlm.nih.gov/articles/PMC12553203/) · DOI [10.1186/s12903-025-06747-z](https://doi.org/10.1186/s12903-025-06747-z) · *BMC Oral Health* (2025) · field: dentistry_oral_health · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-qbc943978-1`
+- **Where in the paper**: Results, fixation duration paragraph vs Table 5
+- **Check type** (judge's label): text_table
+- **What the tool flagged** (model summary): The Results say fixation duration on the lower lip-chin area differs significantly (p < 0.05) between each of 2, 4 and 6 mm and 8 mm. Table 5 gives p = 0.112 (2 vs 8 mm) and p = 0.270 (4 vs 8 mm), and both CIs include 0. Only 6 vs 8 mm is significant (p = 0.030).
+- **What the blind verifier said would change** (model reading, not proven): The claim that 2 mm and 4 mm differ significantly from 8 mm in fixation duration is not supported. Per Table 5, only 6 mm vs 8 mm is significant (and 0 mm vs 8 mm is not, p=0.064). This weakens the Discussion/Conclusion statements that fixation duration increased at 8 mm compared with the other asymmetry groups.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12553203, CC BY-NC-ND 4.0):
+
+> "Statistically significant difference in fixation duration was observed between the 2 mm, 4 mm, and 6 mm asymmetry images compared to the images with 8 mm asymmetry on the lower lip-chin area (p < 0.05)."
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+print("Table5 p 2v8,4v8,6v8,0v8",0.112,0.270,0.030,0.064)
+```
+Output:
+```
+Table5 p 2v8,4v8,6v8,0v8 0.112 0.27 0.03 0.064
+```
+
+
+#### S10 · PMC12947504 · BMC Geriatr (2026)
+
+**Status: automated, unverified.**
+
+- **Paper**: [PMC12947504](https://pmc.ncbi.nlm.nih.gov/articles/PMC12947504/) · DOI [10.1186/s12877-026-07068-8](https://doi.org/10.1186/s12877-026-07068-8) · *BMC Geriatr* (2026) · field: geriatrics_orthopaedics · licence: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Run id**: `R2-q22786d54-1`
+- **Where in the paper**: Discussion, physical activity paragraph (also the Abstract Results sentence on logistic regression) vs Table 3
+- **Check type** (judge's label): claim_result
+- **What the tool flagged** (model summary): In Table 3 (logistic regression, most recent examination), every exercise category has significantly higher odds of cognitive impairment than non-exercisers: OR 2.880, 1.629 and 1.586, all P<0.001. Yet the Abstract lists physical inactivity as a logistic-regression risk factor, and the Discussion says higher exercise frequency 'significantly reduced the risk' in the logistic and Cox models. Only the Cox model (Table 4) supports this.
+- **What the blind verifier said would change** (model reading, not proven): For the logistic model, the conclusion that exercise is protective becomes: every exercise frequency was associated with significantly higher odds of impairment than no exercise (OR 1.59–2.88). Only the Cox model supports a protective association.
+- **Automatic checks passed**: evidence gate, judge (tier A, with a logged sandbox run), blind second gate (reproduced in code). No human check.
+
+**Passage the finding rests on** (quotation; source: PMC12947504, CC BY-NC-ND 4.0):
+
+> "In multivariable logistic regression and Cox models, we observed that higher exercise frequency significantly reduced the risk of cognitive impairment"
+
+**Blind verifier's sandbox run** (as logged):
+
+```python
+import math
+for n,b,se in [("occasional",1.058,0.094),("regular",0.488,0.085),("daily",0.461,0.097)]:
+    z=b/se
+    p=math.erfc(abs(z)/math.sqrt(2))
+    print(n,"OR",round(math.exp(b),3),"lo",round(math.exp(b-1.96*se),3),"hi",round(math.exp(b+1.96*se),3),"p",p)
+```
+Output:
+```
+occasional OR 2.881 lo 2.396 hi 3.463 p 2.1803539058172622e-29
+regular OR 1.629 lo 1.379 hi 1.924 p 9.402104753536655e-09
+daily OR 1.586 lo 1.311 hi 1.918 p 2.0083992648749245e-06
+```

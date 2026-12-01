@@ -117,6 +117,8 @@ def judge(a):
     for oid, its in sorted(by.items()):
         model = "claude-opus-5-5" if int(hashlib.sha1(oid.encode()).hexdigest(), 16) % 100 < a.opus_share * 100 \
             else "claude-fable-5-2"
+        if getattr(a, "judge_model", ""):  # one model for every paper (the --opus-share split is not used)
+            model = a.judge_model
         claims = [{"id": it["id"].split("/", 1)[1], "location": it["location"], "quote": it["quote"], "claim": it["claim"]}
                   for it in its]
         extra = "\nCLAIMS TO CHECK (JSON; from other reviewers, not from the paper):\n" + json.dumps(claims, indent=1, ensure_ascii=False)
@@ -124,8 +126,7 @@ def judge(a):
                       "out": os.path.join(a.run, "judge", oid + ".json"),
                       "argv": exp.argv(model, system, schema, "sbx", None),
                       "input": lambda oid=oid, extra=extra: C.fence(C.read_paper(a.data, oid), extra), "timeout": 2700})
-    print(f"judge: {len(tasks)} papers, opus {sum(t['model'].startswith('claude-opus') for t in tasks)}, "
-          f"fable {sum(t['model'].startswith('claude-fable') for t in tasks)}", flush=True)
+    print(f"judge: {len(tasks)} papers, models {dict(Counter(t['model'] for t in tasks))}", flush=True)
     a.stage = "judge"
     exp.run_tasks(a, tasks)
 
@@ -225,6 +226,7 @@ def main():
     ap.add_argument("--with-unevidenced", action="store_true")
     ap.add_argument("--opus-share", type=float, default=0.7)
     ap.add_argument("--judge-version", choices=sorted(JUDGE_FILES), default="v1")
+    ap.add_argument("--judge-model", default="", help="judge every paper with this model (empty: the --opus-share split)")
     ap.add_argument("--start", type=int, default=4); ap.add_argument("--max", type=int, default=10)
     ap.add_argument("--step", type=int, default=2); ap.add_argument("--mem-gb", type=float, default=2.8)
     ap.add_argument("--cores", type=float, default=4.0); ap.add_argument("--mem-source", default="auto")
